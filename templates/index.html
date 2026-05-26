@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Логистика картона - Главная</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 8px;
+            display: inline-block;
+            transition: transform 0.2s;
+        }
+        
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            background: #5a67d8;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .profit {
+            color: #10b981;
+        }
+        
+        .loss {
+            color: #ef4444;
+        }
+        
+        .form-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .form-title {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: transform 0.2s;
+            width: 100%;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            background: #5a67d8;
+        }
+        
+        .export-btn {
+            background: #10b981;
+            margin-top: 10px;
+        }
+        
+        .export-btn:hover {
+            background: #059669;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>��� Учет логистики картона</h1>
+            <div class="nav">
+                <a href="/" class="nav-btn">��� Главная</a>
+                <a href="/history" class="nav-btn">��� История по дням</a>
+            </div>
+        </div>
+        
+        <!-- Общая статистика -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">��� Всего покупок</div>
+                <div class="stat-value">{{ "%.2f"|format(stats.total_purchases) }} ₽</div>
+                <small>{{ "%.2f"|format(stats.total_weight_bought) }} кг</small>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">��� Всего продаж</div>
+                <div class="stat-value">{{ "%.2f"|format(stats.total_sales) }} ₽</div>
+                <small>{{ "%.2f"|format(stats.total_weight_sold) }} кг</small>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">��� Транспортные расходы</div>
+                <div class="stat-value">{{ "%.2f"|format(stats.total_trucks) }} ₽</div>
+                <small>{{ stats.trucks_count }} рейсов</small>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">��� Общая прибыль</div>
+                <div class="stat-value {{ 'profit' if stats.total_profit >= 0 else 'loss' }}">
+                    {{ "%.2f"|format(stats.total_profit) }} ₽
+                </div>
+                <small>За все время</small>
+            </div>
+        </div>
+        
+        <!-- Форма покупки -->
+        <div class="form-card">
+            <h2 class="form-title">��� Покупка картона</h2>
+            <form action="/add_purchase" method="post">
+                <div class="form-group">
+                    <label>Дата:</label>
+                    <input type="date" name="date" value="{{ today }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Место покупки:</label>
+                    <input type="text" name="location" placeholder="Например: ООО Картон, склад №5" required>
+                </div>
+                <div class="form-group">
+                    <label>Вес (кг):</label>
+                    <input type="number" step="0.1" name="weight" placeholder="Вес в килограммах" required>
+                </div>
+                <div class="form-group">
+                    <label>Цена за 1 кг (₽):</label>
+                    <input type="number" step="0.01" name="price_per_kg" placeholder="Цена за килограмм" required>
+                </div>
+                <div class="form-group">
+                    <label>Комментарий:</label>
+                    <textarea name="comment" rows="2" placeholder="Дополнительная информация"></textarea>
+                </div>
+                <button type="submit">✅ Добавить покупку</button>
+            </form>
+        </div>
+        
+        <!-- Форма продажи -->
+        <div class="form-card">
+            <h2 class="form-title">��� Продажа картона</h2>
+            <form action="/add_sale" method="post">
+                <div class="form-group">
+                    <label>Дата:</label>
+                    <input type="date" name="date" value="{{ today }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Место продажи:</label>
+                    <input type="text" name="location" placeholder="Например: Завод №7, цех 3" required>
+                </div>
+                <div class="form-group">
+                    <label>Вес (кг):</label>
+                    <input type="number" step="0.1" name="weight" placeholder="Вес в килограммах" required>
+                </div>
+                <div class="form-group">
+                    <label>Цена за 1 кг (₽):</label>
+                    <input type="number" step="0.01" name="price_per_kg" placeholder="Цена за килограмм" required>
+                </div>
+                <div class="form-group">
+                    <label>Комментарий:</label>
+                    <textarea name="comment" rows="2" placeholder="Дополнительная информация"></textarea>
+                </div>
+                <button type="submit">��� Добавить продажу</button>
+            </form>
+        </div>
+        
+        <!-- Форма транспорта -->
+        <div class="form-card">
+            <h2 class="form-title">��� Транспортные расходы</h2>
+            <form action="/add_truck" method="post">
+                <div class="form-group">
+                    <label>Дата:</label>
+                    <input type="date" name="date" value="{{ today }}" required>
+                </div>
+                <div class="form-group">
+                    <label>Перевозчик:</label>
+                    <input type="text" name="carrier" placeholder="Название компании или ФИО" required>
+                </div>
+                <div class="form-group">
+                    <label>Стоимость (₽):</label>
+                    <input type="number" step="0.01" name="cost" placeholder="Стоимость аренды" required>
+                </div>
+                <div class="form-group">
+                    <label>Комментарий:</label>
+                    <textarea name="comment" rows="2" placeholder="Марка машины, маршрут и т.д."></textarea>
+                </div>
+                <button type="submit">��� Добавить расходы</button>
+            </form>
+        </div>
+        
+        <!-- Экспорт -->
+        <div class="form-card">
+            <h2 class="form-title">��� Выгрузка данных</h2>
+            <a href="/export" style="text-decoration: none;">
+                <button class="export-btn">��� Экспорт всех данных в Excel</button>
+            </a>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Логистика картона</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+        
+        .profit {
+            color: #10b981;
+        }
+        
+        .loss {
+            color: #ef4444;
+        }
+        
+        .form-section {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        button {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: transform 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            background: #5a67d8;
+        }
+        
+        .export-btn {
+            background: #10b981;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .container {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📦 Учет логистики картона</h1>
+            <p>Управляйте покупками, продажами и транспортом</p>
+        </div>
+        
+        <!-- Статистика -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <h3>💰 Покупки картона</h3>
+                <div class="stat-value">{{ "%.2f"|format(stats.total_bought) }} ₽</div>
+                <small>{{ "%.2f"|format(stats.total_weight_bought) }} кг</small>
+            </div>
+            <div class="stat-card">
+                <h3>💵 Продажи</h3>
+                <div class="stat-value">{{ "%.2f"|format(stats.total_sold) }} ₽</div>
+                <small>{{ "%.2f"|format(stats.total_weight_sold) }} кг</small>
+            </div>
+            <div class="stat-card">
+                <h3>🚛 Транспорт</h3>
+                <div class="stat-value">{{ "%.2f"|format(stats.total_trucks) }} ₽</div>
+                <small>{{ stats.trucks_count }} рейсов</small>
+            </div>
+            <div class="stat-card">
+                <h3>📈 Прибыль</h3>
+                <div class="stat-value {{ 'profit' if stats.profit >= 0 else 'loss' }}">
+                    {{ "%.2f"|format(stats.profit) }} ₽
+                </div>
+                <small>{{ stats.transactions_count }} операций</small>
+            </div>
+        </div>
+        
+        <!-- Форма для картона -->
+        <div class="form-section">
+            <h2>📦 Операция с картоном</h2>
+            <form action="/add_cardboard" method="post">
+                <div class="form-grid">
+                    <select name="operation" required>
+                        <option value="buy">Покупка</option>
+                        <option value="sell">Продажа</option>
+                    </select>
+                    <input type="number" name="weight" step="0.1" placeholder="Вес (кг)" required>
+                    <input type="number" name="price_per_kg" step="0.01" placeholder="Цена за кг (₽)" required>
+                    <input type="text" name="comment" placeholder="Комментарий">
+                </div>
+                <button type="submit" style="margin-top: 15px;">✅ Добавить операцию</button>
+            </form>
+        </div>
+        
+        <!-- Форма для машин -->
+        <div class="form-section">
+            <h2>🚛 Заказ машины</h2>
+            <form action="/add_truck" method="post">
+                <div class="form-grid">
+                    <input type="text" name="carrier" placeholder="Перевозчик" required>
+                    <input type="number" name="cost" step="0.01" placeholder="Стоимость (₽)" required>
+                    <input type="text" name="comment" placeholder="Комментарий">
+                </div>
+                <button type="submit" style="margin-top: 15px;">🚚 Добавить машину</button>
+            </form>
+        </div>
+        
+        <!-- Экспорт -->
+        <div class="form-section">
+            <h2>📤 Выгрузка данных</h2>
+            <button class="export-btn" onclick="window.location.href='/export'">
+                📊 Экспорт в Excel
+            </button>
+            <p style="margin-top: 10px; color: #666; font-size: 14px;">
+                Файл сохранится в папку с программой. Позже добавим загрузку на Яндекс.Диск!
+            </p>
+        </div>
+    </div>
+</body>
+</html>

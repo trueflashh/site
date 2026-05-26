@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Логистика картона - История по дням</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        
+        h1 {
+            color: #333;
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .nav-btn {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 8px;
+            display: inline-block;
+        }
+        
+        .date-selector {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .date-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .date-btn {
+            background: #e5e7eb;
+            color: #333;
+            padding: 8px 16px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+        
+        .date-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .date-btn.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .summary-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .summary-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .summary-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .summary-value {
+            font-size: 22px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .profit {
+            color: #10b981;
+        }
+        
+        .loss {
+            color: #ef4444;
+        }
+        
+        .section-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .section-title {
+            font-size: 20px;
+            margin-bottom: 15px;
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            overflow-x: auto;
+            display: block;
+        }
+        
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .empty-message {
+            text-align: center;
+            color: #999;
+            padding: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            th, td {
+                font-size: 12px;
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>��� История операций по дням</h1>
+            <div class="nav">
+                <a href="/" class="nav-btn">��� Главная</a>
+                <a href="/history" class="nav-btn">��� История</a>
+            </div>
+        </div>
+        
+        <div class="date-selector">
+            <h3>Выберите дату:</h3>
+            <div class="date-buttons">
+                {% for date in all_dates %}
+                    <a href="/history?selected_date={{ date }}" 
+                       class="date-btn {% if date == selected_date %}active{% endif %}">
+                        {{ date }}
+                    </a>
+                {% endfor %}
+                {% if not all_dates %}
+                    <p>Нет данных</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="summary-card">
+            <h2>��� Итоги за {{ selected_date }}</h2>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <div class="summary-label">��� Покупки</div>
+                    <div class="summary-value">{{ "%.2f"|format(report.total_purchases) }} ₽</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">��� Продажи</div>
+                    <div class="summary-value">{{ "%.2f"|format(report.total_sales) }} ₽</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">��� Транспорт</div>
+                    <div class="summary-value">{{ "%.2f"|format(report.total_trucks) }} ₽</div>
+                </div>
+                <div class="summary-item">
+                    <div class="summary-label">��� Прибыль</div>
+                    <div class="summary-value {{ 'profit' if report.profit >= 0 else 'loss' }}">
+                        {{ "%.2f"|format(report.profit) }} ₽
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="section-card">
+            <h2 class="section-title">��� Покупки картона</h2>
+            {% if report.purchases %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Время</th>
+                            <th>Место</th>
+                            <th>Вес (кг)</th>
+                            <th>Цена за кг (₽)</th>
+                            <th>Сумма (₽)</th>
+                            <th>Комментарий</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for purchase in report.purchases %}
+                        <tr>
+                            <td>{{ purchase.created_at.split()[1] }}</td>
+                            <td>{{ purchase.location }}</td>
+                            <td>{{ "%.2f"|format(purchase.weight) }}</td>
+                            <td>{{ "%.2f"|format(purchase.price_per_kg) }}</td>
+                            <td>{{ "%.2f"|format(purchase.total_price) }}</td>
+                            <td>{{ purchase.comment }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-message">Нет покупок за этот день</div>
+            {% endif %}
+        </div>
+        
+        <div class="section-card">
+            <h2 class="section-title">��� Продажи картона</h2>
+            {% if report.sales %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Время</th>
+                            <th>Место</th>
+                            <th>Вес (кг)</th>
+                            <th>Цена за кг (₽)</th>
+                            <th>Сумма (₽)</th>
+                            <th>Комментарий</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for sale in report.sales %}
+                        <tr>
+                            <td>{{ sale.created_at.split()[1] }}</td>
+                            <td>{{ sale.location }}</td>
+                            <td>{{ "%.2f"|format(sale.weight) }}</td>
+                            <td>{{ "%.2f"|format(sale.price_per_kg) }}</td>
+                            <td>{{ "%.2f"|format(sale.total_price) }}</td>
+                            <td>{{ sale.comment }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-message">Нет продаж за этот день</div>
+            {% endif %}
+        </div>
+        
+        <div class="section-card">
+            <h2 class="section-title">��� Транспортные расходы</h2>
+            {% if report.trucks %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Время</th>
+                            <th>Перевозчик</th>
+                            <th>Стоимость (₽)</th>
+                            <th>Комментарий</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for truck in report.trucks %}
+                        <tr>
+                            <td>{{ truck.created_at.split()[1] }}</td>
+                            <td>{{ truck.carrier }}</td>
+                            <td>{{ "%.2f"|format(truck.cost) }}</td>
+                            <td>{{ truck.comment }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="empty-message">Нет транспортных расходов за этот день</div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
